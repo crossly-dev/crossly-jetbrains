@@ -1,0 +1,10 @@
+<html>
+<body>
+Reports a mistyped trigger, condition or action <code>type</code>, config key or recipe key in a Crossly automation
+recipe (<code>*.crossly-recipe.json</code>, <code>*.crossly-recipes.json</code>, <code>crossly-recipes/recipes/**</code>)
+and suggests the closest valid name from the bundled <code>automation-recipe-v1.json</code> schema.
+<p>Example: <code>"type": "listing.sol"</code> gets <i>Did you mean "listing.sold"?</i> with a quick fix that applies it.</p>
+<!-- tooltip end -->
+<p>The JSON Schema inspection still reports the underlying schema error; this inspection adds the suggestion.</p>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<!-- description, change-notes, version and idea-version are filled in by Gradle (README.md / CHANGELOG.md). -->
+<idea-plugin>
+    <id>net.crossly.jetbrains</id>
+    <name>Crossly</name>
+    <vendor email="support@crossly.net" url="https://crossly.net">Crossly</vendor>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.json</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <defaultLiveTemplates file="/liveTemplates/Crossly.xml"/>
+        <localInspection language="JSON"
+                         shortName="CrosslyDidYouMean"
+                         displayName="Unknown Crossly recipe type or key (did you mean)"
+                         groupName="Crossly"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="net.crossly.jetbrains.inspection.CrosslyDidYouMeanInspection"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="JavaScript.JsonSchema">
+        <ProviderFactory implementation="net.crossly.jetbrains.schema.CrosslySchemaProviderFactory"/>
+    </extensions>
+
+    <actions>
+        <group id="Crossly.Actions" text="Crossly" description="Crossly developer tools" popup="true"
+               icon="/icons/crossly.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="Crossly.OpenDocs" class="net.crossly.jetbrains.actions.OpenDocsAction"
+                    text="Open Crossly Docs" description="Open the Crossly developer docs (crossly.net/docs)"/>
+            <action id="Crossly.CreateApiToken" class="net.crossly.jetbrains.actions.CreateApiTokenAction"
+                    text="Create API Token" description="Create a Crossly API token at crossly.net"/>
+            <action id="Crossly.AddMcpServer" class="net.crossly.jetbrains.actions.AddMcpServerAction"
+                    text="Add Crossly MCP Server..."
+                    description="Show the MCP server config (npx -y @crossly/mcp) for JetBrains AI Assistant"/>
+        </group>
+    </actions>
+</idea-plugin>

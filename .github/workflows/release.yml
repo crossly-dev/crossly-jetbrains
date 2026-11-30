@@ -1,0 +1,69 @@
+# On a v* tag: build, sign (when the signing secrets exist), attest, publish to JetBrains Marketplace
+# (when PUBLISH_TOKEN exists) and attach the zip to a GitHub Release.
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
+      PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+      PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+      PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches pluginVersion
+        run: |
+          version=$(sed -n 's/^pluginVersion *= *//p' gradle.properties | tr -d '\r ')
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME does not match pluginVersion $version"; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/gen-live-templates.js --check
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build plugin
+        run: ./gradlew buildPlugin
+      - name: Sign plugin
+        if: env.CERTIFICATE_CHAIN != '' && env.PRIVATE_KEY != '' && env.PRIVATE_KEY_PASSWORD != ''
+        run: ./gradlew signPlugin
+      - name: Collect the release zip
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          signed=$(ls build/distributions/*-signed.zip 2>/dev/null | head -n 1 || true)
+          if [ -n "$signed" ]; then src="$signed"; else src=$(ls build/distributions/*.zip | grep -v -- '-signed.zip' | head -n 1); fi
+          echo "Releasing $src"
+          cp "$src" "dist/crossly-jetbrains-$version.zip"
+          (cd dist && sha256sum *.zip > SHA256SUMS)
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin-zip
+          path: dist/
+      # The first Marketplace version must be uploaded by hand (plugins.jetbrains.com); after that,
+      # set the PUBLISH_TOKEN secret and every tag publishes.
+      - name: Publish to JetBrains Marketplace
+        if: env.PUBLISH_TOKEN != ''
+        run: ./gradlew publishPlugin
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk -v h="## [${GITHUB_REF_NAME#v}]" 'index($0, h) == 1 {f=1; next} /^## / && f {exit} /^\[/ && f {exit} f' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "${notes:-See CHANGELOG.md}" --verify-tag

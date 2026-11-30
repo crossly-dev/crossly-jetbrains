@@ -14,8 +14,9 @@ version = providers.gradleProperty("pluginVersion").get()
 kotlin {
     jvmToolchain(21)
     compilerOptions {
-        // 2024.2 bundles the Kotlin 1.9 standard library; don't call anything newer.
-        apiVersion.set(KotlinVersion.KOTLIN_1_9)
+        // The oldest API level Kotlin 2.4 accepts; the code only calls long-standing stdlib functions, and
+        // verifyPlugin checks every reference against the stdlib bundled in 2024.2.
+        apiVersion.set(KotlinVersion.KOTLIN_2_0)
     }
 }
 

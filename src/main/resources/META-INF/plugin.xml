@@ -9,6 +9,23 @@
     <depends>com.intellij.modules.json</depends>
 
     <extensions defaultExtensionNs="com.intellij">
+        <!-- Plugin recommendations: the IDE suggests this plugin in projects that use a Crossly package. -->
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/sdk" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/buyer-sdk" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/mcp" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/buyer-mcp" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/cli" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/buyer-cli" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/embed" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/react" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/vue" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/next" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/nuxt" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/svelte" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/angular" displayName="Crossly"/>
+        <dependencySupport kind="javascript" coordinate="npm:@crossly/react-native" displayName="Crossly"/>
+        <dependencySupport kind="python" coordinate="crossly" displayName="Crossly"/>
+        <dependencySupport kind="python" coordinate="crossly-buyer" displayName="Crossly"/>
         <defaultLiveTemplates file="/liveTemplates/Crossly.xml"/>
         <localInspection language="JSON"
                          shortName="CrosslyDidYouMean"
